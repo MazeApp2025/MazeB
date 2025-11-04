@@ -1,8 +1,8 @@
 
 import type { LevelConfig, Achievement } from './types';
 
-export const INITIAL_LIVES: number = 3;
-export const MAZE_PREVIEW_TIME: number = 3000; // 3 seconds
+export const INITIAL_LIVES: number = 5;
+export const MAZE_PREVIEW_TIME: number = 10000; // 10 seconds
 export const SHADOW_MAZE_TIME: number = 1000; // 1 second
 export const TIME_ATTACK_SECONDS = 90;
 export const TIME_ATTACK_LEVEL_BONUS_SECONDS = 10;

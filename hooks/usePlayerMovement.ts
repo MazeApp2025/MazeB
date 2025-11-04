@@ -7,7 +7,7 @@ import type { PlayerPosition } from '../types';
  * @param isFrozen A boolean to disable movement.
  * @param currentPos The player's current position.
  */
-// FIX: Added currentPos parameter to calculate the next position.
+// FIX: Added currentPos parameter to correctly calculate the next position.
 export const usePlayerMovement = (onMove: (newPos: PlayerPosition) => void, isFrozen: boolean, currentPos: PlayerPosition) => {
   const touchStartRef = useRef<{ x: number, y: number } | null>(null);
 
@@ -15,8 +15,8 @@ export const usePlayerMovement = (onMove: (newPos: PlayerPosition) => void, isFr
     const handleKeyDown = (e: KeyboardEvent) => {
       if (isFrozen) return;
 
-      // FIX: The onMove callback expects a PlayerPosition object, not a function.
-      // We now use currentPos to calculate the new position and pass it to onMove.
+      // FIX: The onMove callback expects a PlayerPosition object.
+      // Use currentPos to calculate the new position and pass it to onMove.
       let { x, y } = currentPos;
       switch (e.key) {
         case 'ArrowUp':
@@ -54,8 +54,8 @@ export const usePlayerMovement = (onMove: (newPos: PlayerPosition) => void, isFr
       const dy = touchEnd.y - touchStartRef.current.y;
       
       if (Math.abs(dx) > 30 || Math.abs(dy) > 30) { // Threshold to prevent accidental swipes
-        // FIX: The onMove callback expects a PlayerPosition object, not a function.
-        // We now use currentPos to calculate the new position and pass it to onMove.
+        // FIX: The onMove callback expects a PlayerPosition object.
+        // Use currentPos to calculate the new position and pass it to onMove.
         let { x, y } = currentPos;
         if (Math.abs(dx) > Math.abs(dy)) { // Horizontal swipe
           if (dx > 0) x += 1; // Right

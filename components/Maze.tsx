@@ -1,4 +1,3 @@
-
 import React, { useRef, useEffect, useState, useCallback } from 'react';
 import { MazeGrid, PlayerPosition, LevelConfig, GameMode, GameData } from '../types';
 import { useMazeGenerator } from '../hooks/useMazeGenerator';
@@ -12,25 +11,27 @@ interface MazeProps {
   isAccessibilityMode: boolean;
   onLevelComplete: (timeTaken: number) => void;
   onLifeLost: () => void;
+  lives: number;
   gameMode: GameMode;
   onGameOver: () => void;
   setGameData: React.Dispatch<React.SetStateAction<GameData>>;
 }
 
-const Maze: React.FC<MazeProps> = ({ levelConfig, isAccessibilityMode, onLevelComplete, onLifeLost, gameMode, onGameOver, setGameData }) => {
+const Maze: React.FC<MazeProps> = ({ levelConfig, isAccessibilityMode, onLevelComplete, onLifeLost, lives, gameMode, onGameOver, setGameData }) => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const { maze, playerPos, goalPos, decoys, teleporters, setPlayerPos, keyPos, door, crumblingFloors } = useMazeGenerator(levelConfig);
   
-  const [visualPlayerPos, setVisualPlayerPos] = useState({ x: playerPos.x, y: playerPos.y });
   const [isMazeVisible, setIsMazeVisible] = useState(true);
   const [isFrozen, setIsFrozen] = useState(true);
   const [startTime, setStartTime] = useState<number>(0);
-  const [showShadow, setShowShadow] = useState(false);
   const [hasKey, setHasKey] = useState(false);
   const [crumbled, setCrumbled] = useState<Set<string>>(new Set());
   const [timer, setTimer] = useState(TIME_ATTACK_SECONDS);
 
-  const gameSounds = useGameSounds();
+  const [isAnimating, setIsAnimating] = useState(false);
+  const animationState = useRef<{ startPos: PlayerPosition, endPos: PlayerPosition, startTime: number, duration: number } | null>(null);
+
+  const gameSounds = useGameSounds(isAccessibilityMode);
   const animationFrameId = useRef<number>();
 
   const drawMaze = useCallback(() => {
@@ -53,15 +54,6 @@ const Maze: React.FC<MazeProps> = ({ levelConfig, isAccessibilityMode, onLevelCo
     const cellSize = Math.min(width, height) / levelConfig.size;
     
     ctx.clearRect(0, 0, width, height);
-
-    // Animate player position
-    const targetX = playerPos.x * cellSize + cellSize / 2;
-    const targetY = playerPos.y * cellSize + cellSize / 2;
-    const currentX = visualPlayerPos.x * cellSize + cellSize / 2;
-    const currentY = visualPlayerPos.y * cellSize + cellSize / 2;
-    const newVisualX = currentX + (targetX - currentX) * 0.3;
-    const newVisualY = currentY + (targetY - currentY) * 0.3;
-    setVisualPlayerPos({x: newVisualX / cellSize - 0.5, y: newVisualY / cellSize - 0.5});
     
     // Draw crumbling floors
     crumblingFloors.forEach(pos => {
@@ -140,22 +132,40 @@ const Maze: React.FC<MazeProps> = ({ levelConfig, isAccessibilityMode, onLevelCo
     teleporters.forEach(t => drawFeature(t.from, teleporterColor, 'arc'));
     
     // Draw Player
+    let playerDrawX, playerDrawY;
+
+    if (isAnimating && animationState.current) {
+        const { startPos, endPos, startTime, duration } = animationState.current;
+        const elapsedTime = performance.now() - startTime;
+        const progress = Math.min(elapsedTime / duration, 1);
+
+        const interpX = startPos.x + (endPos.x - startPos.x) * progress;
+        const interpY = startPos.y + (endPos.y - startPos.y) * progress;
+        
+        playerDrawX = interpX * cellSize + cellSize / 2;
+        playerDrawY = interpY * cellSize + cellSize / 2;
+
+        if (progress >= 1) {
+            setIsAnimating(false);
+            setPlayerPos(endPos);
+            animationState.current = null;
+        }
+    } else {
+        playerDrawX = playerPos.x * cellSize + cellSize / 2;
+        playerDrawY = playerPos.y * cellSize + cellSize / 2;
+    }
+    
     ctx.fillStyle = playerColor;
     ctx.shadowColor = playerColor;
     ctx.shadowBlur = 15;
     ctx.beginPath();
-    ctx.arc(newVisualX, newVisualY, cellSize / 3, 0, 2 * Math.PI);
+    ctx.arc(playerDrawX, playerDrawY, cellSize / 3, 0, 2 * Math.PI);
     ctx.fill();
 
     ctx.shadowBlur = 0;
     animationFrameId.current = requestAnimationFrame(drawMaze);
-  }, [maze, playerPos, visualPlayerPos, goalPos, decoys, teleporters, levelConfig.size, isMazeVisible, door, hasKey, keyPos, crumbled, crumblingFloors]);
+  }, [maze, playerPos, goalPos, decoys, teleporters, levelConfig.size, isMazeVisible, door, hasKey, keyPos, crumbled, crumblingFloors, isAnimating, setPlayerPos]);
   
-  useEffect(() => {
-    setVisualPlayerPos({ x: playerPos.x, y: playerPos.y });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [playerPos]);
-
   useEffect(() => {
     animationFrameId.current = requestAnimationFrame(drawMaze);
     return () => {
@@ -197,7 +207,7 @@ const Maze: React.FC<MazeProps> = ({ levelConfig, isAccessibilityMode, onLevelCo
   }, [isAccessibilityMode]);
 
   const handleMove = (newPos: PlayerPosition) => {
-    if (!maze || maze.length === 0) return;
+    if (!maze || maze.length === 0 || isAnimating || isFrozen) return;
     const currentCell = maze[playerPos.y][playerPos.x];
     let canMove = false;
     if (newPos.x > playerPos.x && !currentCell.walls.right) canMove = true;
@@ -216,46 +226,58 @@ const Maze: React.FC<MazeProps> = ({ levelConfig, isAccessibilityMode, onLevelCo
     }
 
     if (canMove) {
-        let finalPos = newPos;
+        const isCrumbling = crumblingFloors.some(c => c.x === newPos.x && c.y === newPos.y);
+        if (isCrumbling && crumbled.has(`${newPos.x},${newPos.y}`)) {
+             gameSounds.playThud();
+             onLifeLost();
+             return;
+        }
 
+        let finalPos = newPos;
         const teleporter = teleporters.find(t => t.from.x === newPos.x && t.from.y === newPos.y);
         if (teleporter) {
             finalPos = teleporter.to;
             gameSounds.playSuccess();
         }
         
-        const isCrumbling = crumblingFloors.some(c => c.x === finalPos.x && c.y === finalPos.y);
-        if (isCrumbling && crumbled.has(`${finalPos.x},${finalPos.y}`)) {
-             gameSounds.playThud();
-             onLifeLost();
-             return;
-        }
-        if(isCrumbling) {
-            setCrumbled(prev => new Set(prev).add(`${finalPos.x},${finalPos.y}`));
-        }
-
-
-        setPlayerPos(finalPos);
-      
-        if (isAccessibilityMode) {
-            const dist = Math.abs(finalPos.x - goalPos.x) + Math.abs(finalPos.y - goalPos.y);
-            if (dist < 3) gameSounds.playChime();
-            else gameSounds.playBeep();
-        }
+        animationState.current = {
+            startPos: playerPos,
+            endPos: finalPos,
+            startTime: performance.now(),
+            duration: 150,
+        };
+        setIsAnimating(true);
     } else {
-      gameSounds.playThud();
+      switch (gameMode) {
+        case GameMode.Classic:
+          gameSounds.playStrongThud();
+          break;
+        case GameMode.TimeAttack:
+          gameSounds.playUrgentThud();
+          break;
+        default:
+          gameSounds.playThud();
+          break;
+      }
+      
+      onLifeLost();
     }
   };
 
-  usePlayerMovement(handleMove, isFrozen, playerPos);
+  usePlayerMovement(handleMove, isFrozen || isAnimating, playerPos);
 
   useEffect(() => {
-    if (isFrozen) return;
+    if (isFrozen || isAnimating) return;
+
+    const isCrumbling = crumblingFloors.some(c => c.x === playerPos.x && c.y === playerPos.y);
+    if(isCrumbling) {
+        setCrumbled(prev => new Set(prev).add(`${playerPos.x},${playerPos.y}`));
+    }
 
     // Key pickup
     if (keyPos && !hasKey && playerPos.x === keyPos.x && playerPos.y === keyPos.y) {
         setHasKey(true);
-        gameSounds.playSuccess();
+        gameSounds.playKeyPickup();
     }
 
     // Goal reached
@@ -274,18 +296,20 @@ const Maze: React.FC<MazeProps> = ({ levelConfig, isAccessibilityMode, onLevelCo
     // Decoy hit
     decoys.forEach(decoy => {
         if(playerPos.x === decoy.x && playerPos.y === decoy.y) {
-            setIsFrozen(true);
             gameSounds.playThud();
-            onLifeLost();
+            if (gameMode !== GameMode.Endless) {
+                setIsFrozen(true);
+                onLifeLost();
+            }
         }
     });
-  }, [playerPos, goalPos, decoys, isFrozen, onLevelComplete, onLifeLost, startTime, gameSounds, hasKey, keyPos, gameMode]);
+  }, [playerPos, goalPos, decoys, isFrozen, onLevelComplete, onLifeLost, startTime, gameSounds, hasKey, keyPos, gameMode, crumblingFloors, isAnimating]);
 
   return (
     <div className="relative w-full aspect-square max-w-xl mx-auto border-2" style={{borderColor: 'var(--primary-glow-color)', boxShadow: '0 0 20px var(--primary-glow-color)'}}>
       <canvas ref={canvasRef} width="800" height="800" className="w-full h-full"></canvas>
-      {isFrozen && !isAccessibilityMode && isMazeVisible && !showShadow &&
-        <div className="absolute inset-0 bg-black/50 flex items-center justify-center">
+      {isFrozen && !isAccessibilityMode && isMazeVisible &&
+        <div className="absolute inset-0 bg-black/50 flex items-center justify-center pointer-events-none">
             <h2 className="text-4xl font-bold text-white glow animate-pulse">Memorize...</h2>
         </div>
       }

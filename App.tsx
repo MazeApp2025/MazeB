@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect, useCallback } from 'react';
 import { GameState, GameData, GameMode } from './types';
 import { INITIAL_LIVES, LEVEL_CONFIGS } from './constants';
@@ -26,6 +25,7 @@ const App: React.FC = () => {
   const [isAccessibilityMode, setIsAccessibilityMode] = useState<boolean>(false);
   const [showInstructions, setShowInstructions] = useState<boolean>(false);
   const [theme, setTheme] = useState<string>('cyberpunk');
+  const [refreshId, setRefreshId] = useState(0);
 
   useEffect(() => {
     const savedData = loadGameData();
@@ -41,6 +41,7 @@ const App: React.FC = () => {
   useEffect(() => {
     document.body.className = `theme-${theme}`;
   }, [theme]);
+  
 
   const handleModeSelect = useCallback((mode: GameMode) => {
     setGameMode(mode);
@@ -68,6 +69,10 @@ const App: React.FC = () => {
     setGameState(GameState.StartScreen);
   }, []);
 
+  const handleRefreshLevel = useCallback(() => {
+    setRefreshId(id => id + 1);
+  }, []);
+
   const handleLevelComplete = useCallback((timeTaken: number) => {
     const timeBonus = Math.max(0, 100 - Math.floor(timeTaken / 1000));
     const levelBonus = gameData.level * 50;
@@ -82,6 +87,7 @@ const App: React.FC = () => {
   }, [gameData.level, gameData.score]);
 
   const handleLifeLost = useCallback(() => {
+    if (gameMode === GameMode.Endless) return;
     setGameData(prev => {
       const newLives = prev.lives - 1;
       if (newLives <= 0) {
@@ -89,7 +95,7 @@ const App: React.FC = () => {
       }
       return { ...prev, lives: newLives };
     });
-  }, []);
+  }, [gameMode]);
 
   const renderContent = () => {
     switch (gameState) {
@@ -97,13 +103,22 @@ const App: React.FC = () => {
         const currentLevelConfig = LEVEL_CONFIGS[Math.min(gameData.level - 1, LEVEL_CONFIGS.length - 1)];
         return (
           <>
-            <GameUI level={gameData.level} lives={gameData.lives} score={gameData.score} bestScore={gameData.bestScore} />
+            <GameUI 
+              level={gameData.level}
+              lives={gameData.lives}
+              score={gameData.score}
+              bestScore={gameData.bestScore}
+              gameMode={gameMode}
+              onRefresh={handleRefreshLevel}
+              onBackToHome={handleBackToMenu}
+            />
             <Maze
-              key={`${gameMode}-${gameData.level}`}
+              key={`${gameMode}-${gameData.level}-${refreshId}`}
               levelConfig={currentLevelConfig}
               isAccessibilityMode={isAccessibilityMode}
               onLevelComplete={handleLevelComplete}
               onLifeLost={handleLifeLost}
+              lives={gameData.lives}
               gameMode={gameMode}
               onGameOver={() => setGameState(GameState.GameOver)}
               setGameData={setGameData}

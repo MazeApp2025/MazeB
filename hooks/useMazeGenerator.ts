@@ -7,7 +7,7 @@ interface Teleporter {
 }
 
 export const useMazeGenerator = (config: LevelConfig) => {
-  // FIX: Destructure properties from `config` using the correct names from `LevelConfig` type and alias them to the variable names used in this hook.
+  // FIX: Destructure properties from `config` using the correct names from the `LevelConfig` type and alias them to the variable names used in this hook.
   const { size, decoys: decoyCount, teleporters: teleporterCount, keys: keyCount, crumblingFloors: crumblingFloorCount, shadowMaze: isShadow = false } = config;
   
   const [maze, setMaze] = useState<MazeGrid>([]);

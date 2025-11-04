@@ -1,7 +1,7 @@
-
 import { useRef, useCallback } from 'react';
 
-export const useGameSounds = () => {
+// FIX: Added isAccessibilityMode parameter to satisfy the hook's expected signature, resolving a type error at the call site.
+export const useGameSounds = (isAccessibilityMode: boolean) => {
   const audioCtxRef = useRef<AudioContext | null>(null);
 
   const getAudioContext = useCallback(() => {
@@ -37,13 +37,19 @@ export const useGameSounds = () => {
   const playThud = useCallback(() => {
     playSound('sine', 80, 0.1, 0.4);
   }, [playSound]);
+  
+  const playStrongThud = useCallback(() => {
+    playSound('sawtooth', 60, 0.15, 0.5);
+  }, [playSound]);
+
+  const playUrgentThud = useCallback(() => {
+    playSound('square', 150, 0.1, 0.35);
+  }, [playSound]);
 
   const playSuccess = useCallback(() => {
-    const audioCtx = getAudioContext();
-    if (!audioCtx) return;
     playSound('sine', 440, 0.1, 0.3);
     setTimeout(() => playSound('sine', 660, 0.15, 0.3), 100);
-  }, [getAudioContext, playSound]);
+  }, [playSound]);
 
   const playBeep = useCallback(() => {
     playSound('sine', 523.25, 0.1, 0.2); // C5
@@ -58,5 +64,5 @@ export const useGameSounds = () => {
     setTimeout(() => playSound('triangle', 1046.50, 0.15, 0.3), 100); // C6
   }, [playSound]);
 
-  return { playThud, playSuccess, playBeep, playChime, playKeyPickup };
+  return { playThud, playSuccess, playBeep, playChime, playKeyPickup, playStrongThud, playUrgentThud };
 };
