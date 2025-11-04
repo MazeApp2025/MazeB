@@ -1,0 +1,5 @@
+{
+  "name": "MindMaze",
+  "description": "A memory-based 2D maze game where players must navigate an invisible maze after a brief preview. Features increasing difficulty, sound-based accessibility mode, and local progress saving.",
+  "requestFramePermissions": []
+}

@@ -1,0 +1,126 @@
+
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>MindMaze</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+      :root {
+        --bg-color: #0a0a0a;
+        --text-color: #e0e0e0;
+        --primary-glow-color: #0ff;
+        --wall-color: #0ff;
+        --player-color: #0ff;
+        --goal-color: #0f0;
+        --decoy-color: #f00;
+        --teleporter-color: #f0f;
+        --key-color: #ff0;
+        --door-color: #ff0;
+        --crumb-floor-color: rgba(255, 165, 0, 0.5);
+        --grid-line-color: rgba(0, 255, 255, 0.1);
+      }
+
+      body.theme-arcane {
+        --bg-color: #1a120b;
+        --text-color: #e3d6c5;
+        --primary-glow-color: #fca311;
+        --wall-color: #8b5e34;
+        --player-color: #fca311;
+        --goal-color: #a3d2ca;
+        --decoy-color: #c81d25;
+        --teleporter-color: #9d4edd;
+        --key-color: #ffd700;
+        --door-color: #ffd700;
+        --crumb-floor-color: rgba(139, 69, 19, 0.4);
+        --grid-line-color: rgba(227, 214, 197, 0.1);
+      }
+
+      body.theme-8bit {
+        --bg-color: #1e1e1e;
+        --text-color: #ffffff;
+        --primary-glow-color: #00ff00;
+        --wall-color: #0000ff;
+        --player-color: #ffff00;
+        --goal-color: #00ff00;
+        --decoy-color: #ff0000;
+        --teleporter-color: #ff00ff;
+        --key-color: #ffa500;
+        --door-color: #ffa500;
+        --crumb-floor-color: rgba(128, 128, 128, 0.5);
+        --grid-line-color: rgba(255, 255, 255, 0.1);
+      }
+
+      body {
+        background-color: var(--bg-color);
+        color: var(--text-color);
+        transition: background-color 0.5s, color 0.5s;
+        font-family: 'Mono', monospace;
+      }
+      .glow {
+        color: var(--text-color);
+        text-shadow: 0 0 5px var(--primary-glow-color), 0 0 10px var(--primary-glow-color), 0 0 15px var(--primary-glow-color);
+      }
+      .btn-glow {
+        box-shadow: 0 0 5px var(--primary-glow-color), 0 0 10px var(--primary-glow-color), inset 0 0 5px var(--primary-glow-color);
+        border: 2px solid var(--primary-glow-color);
+        color: var(--bg-color);
+        background-color: var(--primary-glow-color);
+        transition: all 0.2s ease-in-out;
+      }
+      .btn-glow:hover {
+        transform: scale(1.05);
+        filter: brightness(1.2);
+      }
+      .btn-glow.secondary {
+          background-color: transparent;
+          color: var(--primary-glow-color);
+      }
+      .btn-glow.secondary:hover {
+          background-color: color-mix(in srgb, var(--primary-glow-color) 20%, transparent);
+          filter: brightness(1.0);
+      }
+       .bg-grid {
+        background-image:
+          linear-gradient(to right, var(--grid-line-color) 1px, transparent 1px),
+          linear-gradient(to bottom, var(--grid-line-color) 1px, transparent 1px);
+        background-size: 2rem 2rem;
+        animation: pulse-bg 10s infinite linear;
+      }
+      @keyframes pulse-bg {
+        0% { background-position: 0 0; }
+        100% { background-position: 2rem 2rem; }
+      }
+      .modal-overlay {
+          position: fixed; inset: 0; background-color: rgba(10, 10, 10, 0.8); backdrop-filter: blur(4px);
+          display: flex; align-items: center; justify-content: center; z-index: 50; padding: 1rem;
+          animation: fade-in 0.3s ease-out;
+      }
+      .modal-content {
+          background-color: color-mix(in srgb, var(--bg-color) 90%, black);
+          border: 2px solid var(--primary-glow-color);
+          box-shadow: 0 0 20px var(--primary-glow-color);
+          padding: 2rem; border-radius: 0.5rem; max-w-lg; width: 100%; text-align: left;
+      }
+      @keyframes fade-in {
+        from { opacity: 0; }
+        to { opacity: 1; }
+      }
+    </style>
+  <script type="importmap">
+{
+  "imports": {
+    "react": "https://aistudiocdn.com/react@^19.2.0",
+    "react-dom/": "https://aistudiocdn.com/react-dom@^19.2.0/",
+    "react/": "https://aistudiocdn.com/react@^19.2.0/"
+  }
+}
+</script>
+</head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/index.tsx"></script>
+  </body>
+</html>
