@@ -6,6 +6,7 @@ export enum GameState {
   GameOver = 'GameOver',
   Leaderboard = 'Leaderboard',
   Achievements = 'Achievements',
+  PrivacyPolicy = 'PrivacyPolicy',
 }
 
 export enum GameMode {

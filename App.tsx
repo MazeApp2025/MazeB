@@ -10,6 +10,7 @@ import GameOverScreen from './components/GameOverScreen';
 import ModeSelectScreen from './components/ModeSelectScreen';
 import LeaderboardScreen from './components/LeaderboardScreen';
 import AchievementsScreen from './components/AchievementsScreen';
+import PrivacyPolicyScreen from './components/PrivacyPolicyScreen';
 
 const App: React.FC = () => {
   const [gameState, setGameState] = useState<GameState>(GameState.StartScreen);
@@ -117,6 +118,8 @@ const App: React.FC = () => {
         return <LeaderboardScreen onBack={handleBackToMenu} />;
       case GameState.Achievements:
         return <AchievementsScreen onBack={handleBackToMenu} />;
+      case GameState.PrivacyPolicy:
+        return <PrivacyPolicyScreen onBack={handleBackToMenu} />;
       case GameState.StartScreen:
       default:
         return (
@@ -129,6 +132,7 @@ const App: React.FC = () => {
             onCloseInstructions={() => setShowInstructions(false)}
             onShowLeaderboard={() => setGameState(GameState.Leaderboard)}
             onShowAchievements={() => setGameState(GameState.Achievements)}
+            onShowPrivacyPolicy={() => setGameState(GameState.PrivacyPolicy)}
             theme={theme}
             setTheme={setTheme}
           />

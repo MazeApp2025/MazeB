@@ -38,11 +38,12 @@ interface StartScreenProps {
   onCloseInstructions: () => void;
   onShowLeaderboard: () => void;
   onShowAchievements: () => void;
+  onShowPrivacyPolicy: () => void;
   theme: string;
   setTheme: (theme: string) => void;
 }
 
-const StartScreen: React.FC<StartScreenProps> = ({ onStart, isAccessibilityMode, onToggleAccessibility, onShowInstructions, showInstructions, onCloseInstructions, onShowLeaderboard, onShowAchievements, theme, setTheme }) => {
+const StartScreen: React.FC<StartScreenProps> = ({ onStart, isAccessibilityMode, onToggleAccessibility, onShowInstructions, showInstructions, onCloseInstructions, onShowLeaderboard, onShowAchievements, onShowPrivacyPolicy, theme, setTheme }) => {
   const themes = ['cyberpunk', 'arcane', '8bit'];
   
   return (
@@ -64,6 +65,9 @@ const StartScreen: React.FC<StartScreenProps> = ({ onStart, isAccessibilityMode,
         </div>
         <button onClick={onShowAchievements} className="w-full text-lg font-bold py-3 px-6 rounded-lg btn-glow secondary">
           Achievements
+        </button>
+        <button onClick={onShowPrivacyPolicy} className="w-full text-lg font-bold py-3 px-6 rounded-lg btn-glow secondary">
+          Privacy Policy
         </button>
         <div className="flex items-center justify-center pt-4">
           <label htmlFor="accessibility-toggle" className="mr-4 text-lg">Accessibility Mode</label>
