@@ -5,6 +5,7 @@ import { useGameSounds } from '../hooks/useGameSounds';
 import { usePlayerMovement } from '../hooks/usePlayerMovement';
 import { MAZE_PREVIEW_TIME, SHADOW_MAZE_TIME, TIME_ATTACK_SECONDS, TIME_ATTACK_LEVEL_BONUS_SECONDS } from '../constants';
 import { addLeaderboardEntry } from '../services/storageService';
+import NavigationControls from './NavigationControls';
 
 interface MazeProps {
   levelConfig: LevelConfig;
@@ -27,12 +28,18 @@ const Maze: React.FC<MazeProps> = ({ levelConfig, isAccessibilityMode, onLevelCo
   const [hasKey, setHasKey] = useState(false);
   const [crumbled, setCrumbled] = useState<Set<string>>(new Set());
   const [timer, setTimer] = useState(TIME_ATTACK_SECONDS);
+  const [isTouchDevice, setIsTouchDevice] = useState(false);
 
   const [isAnimating, setIsAnimating] = useState(false);
   const animationState = useRef<{ startPos: PlayerPosition, endPos: PlayerPosition, startTime: number, duration: number } | null>(null);
 
+  // FIX: The useGameSounds hook expects an argument.
   const gameSounds = useGameSounds(isAccessibilityMode);
   const animationFrameId = useRef<number>();
+  
+  useEffect(() => {
+    setIsTouchDevice('ontouchstart' in window);
+  }, []);
 
   const drawMaze = useCallback(() => {
     const canvas = canvasRef.current;
@@ -263,6 +270,18 @@ const Maze: React.FC<MazeProps> = ({ levelConfig, isAccessibilityMode, onLevelCo
       onLifeLost();
     }
   };
+  
+  const handleNavButtonClick = (direction: 'up' | 'down' | 'left' | 'right') => {
+      if (isAnimating || isFrozen) return;
+      let { x, y } = playerPos;
+      switch (direction) {
+          case 'up': y--; break;
+          case 'down': y++; break;
+          case 'left': x--; break;
+          case 'right': x++; break;
+      }
+      handleMove({x, y});
+  };
 
   usePlayerMovement(handleMove, isFrozen || isAnimating, playerPos);
 
@@ -318,6 +337,7 @@ const Maze: React.FC<MazeProps> = ({ levelConfig, isAccessibilityMode, onLevelCo
               <span className="text-2xl font-bold glow">{timer}s</span>
           </div>
       )}
+      {isTouchDevice && !isFrozen && <NavigationControls onMove={handleNavButtonClick} />}
     </div>
   );
 };

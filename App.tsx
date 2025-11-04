@@ -157,10 +157,10 @@ const App: React.FC = () => {
 
   return (
     <div className="bg-grid min-h-screen w-full flex flex-col items-center justify-center p-4">
-      <div className="w-full max-w-4xl mx-auto text-center">
+      <div className="w-full max-w-4xl mx-auto text-center mb-16">
         {renderContent()}
       </div>
-       <footer className="absolute bottom-2 text-xs text-cyan-500/50">
+       <footer className="absolute bottom-2 left-0 right-0 text-center text-xs text-cyan-500/50">
         MindMaze © 2025 — Built for cognitive and memory skill enhancement
       </footer>
     </div>
