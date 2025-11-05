@@ -29,18 +29,16 @@ const GameUI: React.FC<GameUIProps> = ({ level, lives, score, bestScore, gameMod
                     <span className="font-bold">BEST:</span> <span className="glow">{bestScore}</span>
                 </div>
             </div>
-            {(gameMode === GameMode.Classic || gameMode === GameMode.Endless) && (
-              <div className="flex items-center gap-2">
-                {gameMode === GameMode.Classic && (
-                  <button onClick={onRefresh} className="text-sm font-bold py-1 px-3 rounded-lg btn-glow secondary">
-                    Refresh
-                  </button>
-                )}
+            <div className="flex items-center gap-2">
+              <button onClick={onRefresh} className="text-sm font-bold py-1 px-3 rounded-lg btn-glow secondary">
+                Refresh
+              </button>
+              {(gameMode === GameMode.Classic || gameMode === GameMode.Endless) && (
                 <button onClick={onBackToHome} className="text-sm font-bold py-1 px-3 rounded-lg btn-glow secondary">
                   Menu
                 </button>
-              </div>
-            )}
+              )}
+            </div>
         </div>
     </div>
   );

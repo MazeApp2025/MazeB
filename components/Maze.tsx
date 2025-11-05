@@ -3,7 +3,7 @@ import { MazeGrid, PlayerPosition, LevelConfig, GameMode, GameData } from '../ty
 import { useMazeGenerator } from '../hooks/useMazeGenerator';
 import { useGameSounds } from '../hooks/useGameSounds';
 import { usePlayerMovement } from '../hooks/usePlayerMovement';
-import { MAZE_PREVIEW_TIME, SHADOW_MAZE_TIME, TIME_ATTACK_SECONDS, TIME_ATTACK_LEVEL_BONUS_SECONDS } from '../constants';
+import { MAZE_PREVIEW_TIME, TIME_ATTACK_SECONDS, TIME_ATTACK_LEVEL_BONUS_SECONDS } from '../constants';
 import { addLeaderboardEntry } from '../services/storageService';
 import NavigationControls from './NavigationControls';
 
@@ -33,7 +33,7 @@ const Maze: React.FC<MazeProps> = ({ levelConfig, isAccessibilityMode, onLevelCo
   const [isAnimating, setIsAnimating] = useState(false);
   const animationState = useRef<{ startPos: PlayerPosition, endPos: PlayerPosition, startTime: number, duration: number } | null>(null);
 
-  // FIX: The useGameSounds hook expects an argument.
+  // Fix: Pass the isAccessibilityMode prop to the useGameSounds hook to resolve the "Expected 1 arguments, but got 0" error.
   const gameSounds = useGameSounds(isAccessibilityMode);
   const animationFrameId = useRef<number>();
   
@@ -166,10 +166,10 @@ const Maze: React.FC<MazeProps> = ({ levelConfig, isAccessibilityMode, onLevelCo
     ctx.shadowColor = playerColor;
     ctx.shadowBlur = 15;
     ctx.beginPath();
-    ctx.arc(playerDrawX, playerDrawY, cellSize / 3, 0, 2 * Math.PI);
+    ctx.arc(playerDrawX, playerDrawY, cellSize / 3, 0, Math.PI * 2);
     ctx.fill();
-
     ctx.shadowBlur = 0;
+    
     animationFrameId.current = requestAnimationFrame(drawMaze);
   }, [maze, playerPos, goalPos, decoys, teleporters, levelConfig.size, isMazeVisible, door, hasKey, keyPos, crumbled, crumblingFloors, isAnimating, setPlayerPos]);
   

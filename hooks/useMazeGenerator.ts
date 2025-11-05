@@ -7,8 +7,7 @@ interface Teleporter {
 }
 
 export const useMazeGenerator = (config: LevelConfig) => {
-  // FIX: Destructure properties from `config` using the correct names from the `LevelConfig` type and alias them to the variable names used in this hook.
-  const { size, decoys: decoyCount, teleporters: teleporterCount, keys: keyCount, crumblingFloors: crumblingFloorCount, shadowMaze: isShadow = false } = config;
+  const { size, decoys: decoyCount, teleporters: teleporterCount, keys: keyCount, crumblingFloors: crumblingFloorCount } = config;
   
   const [maze, setMaze] = useState<MazeGrid>([]);
   const [playerPos, setPlayerPos] = useState<PlayerPosition>({ x: 0, y: 0 });
@@ -27,11 +26,6 @@ export const useMazeGenerator = (config: LevelConfig) => {
         visited: false,
       }))
     );
-      
-    if (isShadow) {
-        setMaze(grid);
-        return;
-    }
 
     const path: PlayerPosition[] = [];
     const carvePassagesFrom = (cx: number, cy: number) => {
@@ -99,7 +93,7 @@ export const useMazeGenerator = (config: LevelConfig) => {
     setMaze(grid);
     setPlayerPos({ x: 0, y: 0 });
     setGoalPos({ x: size - 1, y: size - 1 });
-  }, [size, decoyCount, teleporterCount, keyCount, crumblingFloorCount, isShadow]);
+  }, [size, decoyCount, teleporterCount, keyCount, crumblingFloorCount]);
 
   return { maze, playerPos, setPlayerPos, goalPos, decoys, teleporters, keyPos, door, crumblingFloors };
 };
